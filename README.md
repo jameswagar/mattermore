@@ -1,3 +1,9 @@
+> [!IMPORTANT]
+> **This is a fork, not the project.** It is a downstream build that keeps Calls 1 and carries changes still
+> waiting for review upstream. If you want the maintained project, with Calls 2, go to
+> [dennisklappe/mattermore](https://github.com/dennisklappe/mattermore). Not sure which? Read
+> [FORK.md](FORK.md) first. The install command below is the **upstream** image.
+
 <div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dennisklappe/mattermore/main/site/public/logo-wide-dark.svg">
