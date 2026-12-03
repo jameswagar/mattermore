@@ -25,8 +25,9 @@ command -v "$engine" >/dev/null || { echo "no such engine: $engine" >&2; exit 1;
 
 rm -rf "$STAGE"; mkdir -p "$STAGE"
 "$ROOT/scripts/build-server.sh" "$STAGE/mattermore-server"   # also emits $STAGE/client
-"$ROOT/scripts/build-calls.sh" "$STAGE"
-mv "$STAGE/mattermore-calls-$CALLS_VERSION.tar.gz" "$STAGE/mattermore-calls.tar.gz"
+# This build ships the Calls 1 line, which needs no LiveKit server.
+"$ROOT/scripts/build-calls.sh" "$STAGE" v1
+mv "$STAGE/mattermore-calls-$CALLS_VERSION_V1.tar.gz" "$STAGE/mattermore-calls.tar.gz"
 "$ROOT/scripts/build-agents.sh" "$STAGE"
 mv "$STAGE/mattermore-agents-$AGENTS_VERSION.tar.gz" "$STAGE/mattermore-agents.tar.gz"
 "$ROOT/scripts/build-playbooks.sh" "$STAGE"

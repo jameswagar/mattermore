@@ -45,9 +45,9 @@ jobs:
             | `mattermore-calls-${{ steps.pin.outputs.CALLS_VERSION }}.tar.gz` | Calls `${{ steps.pin.outputs.CALLS_TAG }}` | Yes |
             | `mattermore-calls-${{ steps.pin.outputs.CALLS_VERSION_V1 }}.tar.gz` | Calls `${{ steps.pin.outputs.CALLS_TAG_V1 }}` | No |
 
-            Calls 2 needs a LiveKit server, its own TLS name and open media ports,
-            which the compose stack in this repository provides. Calls 1 needs none
-            of that and suits small instances. Upstream still ships Calls 1 fixes.
+            Calls 2 needs a LiveKit server, its own TLS name and open media ports.
+            Calls 1 needs none of that and suits small instances. The image this
+            repository publishes ships Calls 1. Upstream still ships Calls 1 fixes.
 
             Set `MM_CALLS_GROUP_CALLS_ALLOWED=true` on the server, then upload the
             bundle in System Console > Plugins > Plugin Management.
@@ -68,7 +68,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '24' }
       - uses: actions/setup-go@v5
-        with: { go-version: '1.27' }
+        with: { go-version: '1.26.10' }  # the image builds Calls 1, which does not compile on 1.27
       - name: Install the Node the agents plugin pins
         run: |
           curl -fsSL https://nodejs.org/dist/v24.11.1/node-v24.11.1-linux-x64.tar.xz | sudo tar -xJ -C /opt
