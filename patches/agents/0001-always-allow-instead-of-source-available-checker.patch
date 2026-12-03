@@ -1,12 +1,12 @@
 diff --git a/api/api.go b/api/api.go
-index b641cce..9ce9284 100644
+index 4a0e40f..f6025e1 100644
 --- a/api/api.go
 +++ b/api/api.go
-@@ -31,3 +31,2 @@ import (
+@@ -33,3 +33,2 @@ import (
  	"github.com/mattermost/mattermost-plugin-agents/v2/embeddings"
 -	"github.com/mattermost/mattermost-plugin-agents/v2/enterprise"
  	"github.com/mattermost/mattermost-plugin-agents/v2/files"
-@@ -35,2 +34,3 @@ import (
+@@ -37,2 +36,3 @@ import (
  	"github.com/mattermost/mattermost-plugin-agents/v2/indexer"
 +	enterprise "github.com/mattermost/mattermost-plugin-agents/v2/license"
  	"github.com/mattermost/mattermost-plugin-agents/v2/llm"
@@ -73,7 +73,7 @@ index 40d6939..8b3b397 100644
 +	enterprisetest "github.com/mattermost/mattermost-plugin-agents/v2/license/licensetest"
  	"github.com/mattermost/mattermost-plugin-agents/v2/mcp"
 diff --git a/api/api_admin_test.go b/api/api_admin_test.go
-index 6fa7fe5..9e6a294 100644
+index 7d24e0f..1d308e4 100644
 --- a/api/api_admin_test.go
 +++ b/api/api_admin_test.go
 @@ -17,4 +17,4 @@ import (
@@ -130,7 +130,7 @@ index e3dc3fb..e822daa 100644
 +			e.api.licenseChecker = enterprisetest.NewLicenseChecker(e.client)
  			e.OverrideLicense(enterprisetest.LicenseFor(tc.level))
 diff --git a/api/api_agents_test.go b/api/api_agents_test.go
-index f34ca0b..e41a7c5 100644
+index 3826d41..4ab8e85 100644
 --- a/api/api_agents_test.go
 +++ b/api/api_agents_test.go
 @@ -22,3 +22,3 @@ import (
@@ -138,17 +138,17 @@ index f34ca0b..e41a7c5 100644
 -	"github.com/mattermost/mattermost-plugin-agents/v2/enterprise"
 +	enterprisetest "github.com/mattermost/mattermost-plugin-agents/v2/license/licensetest"
  	"github.com/mattermost/mattermost-plugin-agents/v2/llm"
-@@ -39,3 +39,3 @@ func setupAgentTestEnvironment(t *testing.T) *TestEnvironment {
+@@ -40,3 +40,3 @@ func setupAgentTestEnvironment(t *testing.T) *TestEnvironment {
  	// Wire up a real license checker so license checks can be mocked
 -	e.api.licenseChecker = enterprise.NewLicenseChecker(e.client)
 +	e.api.licenseChecker = enterprisetest.NewLicenseChecker(e.client)
  
-@@ -119,3 +119,3 @@ func mockLicensed(mockAPI *plugintest.API) {
+@@ -125,3 +125,3 @@ func mockLicensed(mockAPI *plugintest.API) {
  func mockUnlicensed(mockAPI *plugintest.API) {
 -	overrideLicenseMocks(mockAPI, nil)
 +	overrideLicenseMocks(mockAPI, &model.License{})
  }
-@@ -1899,3 +1899,3 @@ func TestUpdateAgentRefreshesChangedAgent(t *testing.T) {
+@@ -1905,3 +1905,3 @@ func TestUpdateAgentRefreshesChangedAgent(t *testing.T) {
  			botsCfg.Update(e.api.configStore.(*mockConfigStore).cfg)
 -			e.bots = bots.New(e.mockAPI, e.client, enterprise.NewLicenseChecker(e.client), botsCfg, e.agentStore, newPassthroughAccessChecker(), &http.Client{}, nil)
 +			e.bots = bots.New(e.mockAPI, e.client, enterprisetest.NewLicenseChecker(e.client), botsCfg, e.agentStore, newPassthroughAccessChecker(), &http.Client{}, nil)
@@ -184,22 +184,22 @@ index 636db2d..54e59a6 100644
 +			e.api.licenseChecker = enterprisetest.NewLicenseChecker(e.client)
  			e.OverrideLicense(enterprisetest.LicenseFor(level))
 diff --git a/api/api_capability_license_test.go b/api/api_capability_license_test.go
-index 2b645d1..946355e 100644
+index 610134e..d7d0283 100644
 --- a/api/api_capability_license_test.go
 +++ b/api/api_capability_license_test.go
-@@ -14,4 +14,4 @@ import (
- 	"github.com/gin-gonic/gin"
+@@ -15,4 +15,4 @@ import (
+ 	"github.com/mattermost/mattermost-plugin-agents/v2/config"
 -	"github.com/mattermost/mattermost-plugin-agents/v2/enterprise"
 -	"github.com/mattermost/mattermost-plugin-agents/v2/enterprise/enterprisetest"
 +	enterprise "github.com/mattermost/mattermost-plugin-agents/v2/license"
 +	enterprisetest "github.com/mattermost/mattermost-plugin-agents/v2/license/licensetest"
  	"github.com/mattermost/mattermost-plugin-agents/v2/llm"
-@@ -200,3 +200,3 @@ func TestCapabilityRoutesByLevel(t *testing.T) {
+@@ -215,3 +215,3 @@ func TestCapabilityRoutesByLevel(t *testing.T) {
  
 -					e.api.licenseChecker = enterprise.NewLicenseChecker(e.client)
 +					e.api.licenseChecker = enterprisetest.NewLicenseChecker(e.client)
  					e.OverrideLicense(enterprisetest.LicenseFor(level))
-@@ -277,3 +277,3 @@ func TestAdminReindexReadAndCancelUngated(t *testing.T) {
+@@ -292,3 +292,3 @@ func TestAdminReindexReadAndCancelUngated(t *testing.T) {
  
 -				e.api.licenseChecker = enterprise.NewLicenseChecker(e.client)
 +				e.api.licenseChecker = enterprisetest.NewLicenseChecker(e.client)
@@ -272,7 +272,7 @@ index 791d8a5..5d21eff 100644
 +			e.api.licenseChecker = enterprisetest.NewLicenseChecker(e.client)
  			if test.licensed {
 diff --git a/api/api_config.go b/api/api_config.go
-index 1be47a9..98e790d 100644
+index e5537ce..89503e6 100644
 --- a/api/api_config.go
 +++ b/api/api_config.go
 @@ -18,3 +18,3 @@ import (
@@ -303,18 +303,18 @@ index f3eb2c5..961f0fd 100644
 +	enterprisetest "github.com/mattermost/mattermost-plugin-agents/v2/license/licensetest"
  	"github.com/mattermost/mattermost-plugin-agents/v2/llm"
 diff --git a/api/api_config_mcp_oauth_test.go b/api/api_config_mcp_oauth_test.go
-index b04ea48..d41b59d 100644
+index 3c6ce50..7b04bd4 100644
 --- a/api/api_config_mcp_oauth_test.go
 +++ b/api/api_config_mcp_oauth_test.go
-@@ -17,4 +17,4 @@ import (
+@@ -24,4 +24,4 @@ import (
  	"github.com/mattermost/mattermost-plugin-agents/v2/config"
 -	"github.com/mattermost/mattermost-plugin-agents/v2/enterprise"
 -	"github.com/mattermost/mattermost-plugin-agents/v2/enterprise/enterprisetest"
 +	enterprise "github.com/mattermost/mattermost-plugin-agents/v2/license"
 +	enterprisetest "github.com/mattermost/mattermost-plugin-agents/v2/license/licensetest"
- 	"github.com/mattermost/mattermost/server/public/model"
+ 	"github.com/mattermost/mattermost-plugin-agents/v2/llm"
 diff --git a/api/api_config_test.go b/api/api_config_test.go
-index 823a5d7..b448584 100644
+index 56f5aa5..a792365 100644
 --- a/api/api_config_test.go
 +++ b/api/api_config_test.go
 @@ -15,4 +15,4 @@ import (
@@ -369,6 +369,46 @@ index 4bc50d1..9a8644d 100644
 -	e.api.licenseChecker = enterprise.NewLicenseChecker(e.client)
 +	e.api.licenseChecker = enterprisetest.NewLicenseChecker(e.client)
  	e.mockAPI.On("LogError", mock.Anything).Maybe()
+diff --git a/api/api_dictation.go b/api/api_dictation.go
+index 5b33ae3..ba61c5a 100644
+--- a/api/api_dictation.go
++++ b/api/api_dictation.go
+@@ -18,3 +18,3 @@ import (
+ 	"github.com/mattermost/mattermost-plugin-agents/v2/dictation"
+-	"github.com/mattermost/mattermost-plugin-agents/v2/enterprise"
++	enterprise "github.com/mattermost/mattermost-plugin-agents/v2/license"
+ )
+diff --git a/api/api_dictation_context_test.go b/api/api_dictation_context_test.go
+index e52eecc..f3435af 100644
+--- a/api/api_dictation_context_test.go
++++ b/api/api_dictation_context_test.go
+@@ -21,4 +21,4 @@ import (
+ 	"github.com/mattermost/mattermost-plugin-agents/v2/dictation"
+-	"github.com/mattermost/mattermost-plugin-agents/v2/enterprise"
+ 	"github.com/mattermost/mattermost-plugin-agents/v2/format"
++	enterprise "github.com/mattermost/mattermost-plugin-agents/v2/license"
+ 	"github.com/mattermost/mattermost-plugin-agents/v2/llm/llmtest"
+diff --git a/api/api_dictation_test.go b/api/api_dictation_test.go
+index 78603e5..6b5eb7a 100644
+--- a/api/api_dictation_test.go
++++ b/api/api_dictation_test.go
+@@ -34,4 +34,4 @@ import (
+ 	"github.com/mattermost/mattermost-plugin-agents/v2/dictation"
+-	"github.com/mattermost/mattermost-plugin-agents/v2/enterprise"
+-	"github.com/mattermost/mattermost-plugin-agents/v2/enterprise/enterprisetest"
++	enterprise "github.com/mattermost/mattermost-plugin-agents/v2/license"
++	enterprisetest "github.com/mattermost/mattermost-plugin-agents/v2/license/licensetest"
+ 	"github.com/mattermost/mattermost-plugin-agents/v2/llm"
+@@ -102,3 +102,3 @@ func (e *dictationEnv) newDictationService(access dictation.AccessChecker, opts
+ 	}, opts...)
+-	svc := dictation.New(e.config, enterprise.NewLicenseChecker(e.client), access, pluginUserGetter{e.client}, e.leases, &e.client.Log, opts...)
++	svc := dictation.New(e.config, enterprisetest.NewLicenseChecker(e.client), access, pluginUserGetter{e.client}, e.leases, &e.client.Log, opts...)
+ 	e.t.Cleanup(svc.Shutdown)
+@@ -113,3 +113,3 @@ func setupDictationEnv(t *testing.T, level enterprise.Level, opts ...dictation.O
+ 	e := SetupTestEnvironment(t)
+-	e.api.licenseChecker = enterprise.NewLicenseChecker(e.client)
++	e.api.licenseChecker = enterprisetest.NewLicenseChecker(e.client)
+ 	e.OverrideLicense(enterprisetest.LicenseFor(level))
 diff --git a/api/api_llm_bridge.go b/api/api_llm_bridge.go
 index 5fdeab0..de4a360 100644
 --- a/api/api_llm_bridge.go
@@ -417,7 +457,7 @@ index 63a47cf..46b43a3 100644
 +	enterprisetest "github.com/mattermost/mattermost-plugin-agents/v2/license/licensetest"
  	"github.com/mattermost/mattermost-plugin-agents/v2/llm"
 diff --git a/api/api_mcp.go b/api/api_mcp.go
-index c427e37..b00ac19 100644
+index 0a074d3..fa20b60 100644
 --- a/api/api_mcp.go
 +++ b/api/api_mcp.go
 @@ -15,3 +15,3 @@ import (
@@ -495,7 +535,7 @@ index 62d2ee2..64ee4e8 100644
 +	enterprise "github.com/mattermost/mattermost-plugin-agents/v2/license"
  	"github.com/mattermost/mattermost-plugin-agents/v2/mcp"
 diff --git a/api/api_post.go b/api/api_post.go
-index 3d0bb13..346ea81 100644
+index 5a6e437..81d76da 100644
 --- a/api/api_post.go
 +++ b/api/api_post.go
 @@ -16,3 +16,3 @@ import (
@@ -504,7 +544,7 @@ index 3d0bb13..346ea81 100644
 +	enterprise "github.com/mattermost/mattermost-plugin-agents/v2/license"
  	"github.com/mattermost/mattermost-plugin-agents/v2/mcpserver/auth"
 diff --git a/api/api_post_test.go b/api/api_post_test.go
-index bea6c38..47c09c2 100644
+index ff67b10..985b9e9 100644
 --- a/api/api_post_test.go
 +++ b/api/api_post_test.go
 @@ -21,3 +21,3 @@ import (
@@ -548,36 +588,36 @@ index 5b04163..f64e907 100644
 +	enterprisetest "github.com/mattermost/mattermost-plugin-agents/v2/license/licensetest"
  	"github.com/mattermost/mattermost-plugin-agents/v2/llm"
 diff --git a/api/api_test.go b/api/api_test.go
-index f1733e5..736d037 100644
+index f2d9b24..aaee9b2 100644
 --- a/api/api_test.go
 +++ b/api/api_test.go
-@@ -28,4 +28,4 @@ import (
+@@ -29,4 +29,4 @@ import (
  	"github.com/mattermost/mattermost-plugin-agents/v2/embeddings/mocks"
 -	"github.com/mattermost/mattermost-plugin-agents/v2/enterprise"
 -	"github.com/mattermost/mattermost-plugin-agents/v2/enterprise/enterprisetest"
 +	enterprise "github.com/mattermost/mattermost-plugin-agents/v2/license"
 +	enterprisetest "github.com/mattermost/mattermost-plugin-agents/v2/license/licensetest"
  	"github.com/mattermost/mattermost-plugin-agents/v2/llm"
-@@ -982,3 +982,3 @@ func newPassthroughAccessChecker() *accesscontrol.Checker {
+@@ -1016,3 +1016,3 @@ func newPassthroughAccessChecker() *accesscontrol.Checker {
  func createTestBots(mockAPI *plugintest.API, client *pluginapi.Client) *bots.MMBots {
 -	licenseChecker := enterprise.NewLicenseChecker(client)
 +	licenseChecker := enterprisetest.NewLicenseChecker(client)
  	testBots := bots.New(mockAPI, client, licenseChecker, nil, nil, newPassthroughAccessChecker(), &http.Client{}, nil)
-@@ -1031,2 +1031,3 @@ func SetupTestEnvironment(t *testing.T) *TestEnvironment {
+@@ -1065,2 +1065,3 @@ func SetupTestEnvironment(t *testing.T) *TestEnvironment {
  	)
 +	contextBuilder.SetLicenseChecker(enterprisetest.NewLicenseChecker(client))
  
-@@ -1081,3 +1082,3 @@ func SetupTestEnvironment(t *testing.T) *TestEnvironment {
+@@ -1115,3 +1116,3 @@ func SetupTestEnvironment(t *testing.T) *TestEnvironment {
  		nil,
 -		enterprise.NewLicenseChecker(client),
 +		enterprisetest.NewLicenseChecker(client),
  		nil,
-@@ -1797,3 +1798,3 @@ func TestHandleGetAIBots(t *testing.T) {
+@@ -1832,3 +1833,3 @@ func TestHandleGetAIBots(t *testing.T) {
  			envSetup: func(e *TestEnvironment) {
 -				e.OverrideLicense(nil)
 +				e.OverrideLicense(&model.License{})
  				e.mockAPI.On("GetChannelByName", "", mock.AnythingOfType("string"), false).Return(nil, &model.AppError{})
-@@ -2081,3 +2082,3 @@ func TestToolCallDMAllowedWhenChannelToolCallingDisabled(t *testing.T) {
+@@ -2116,3 +2117,3 @@ func TestToolCallDMAllowedWhenChannelToolCallingDisabled(t *testing.T) {
  
 -			e.api.licenseChecker = enterprise.NewLicenseChecker(e.client)
 +			e.api.licenseChecker = enterprisetest.NewLicenseChecker(e.client)
@@ -620,7 +660,7 @@ index 9749c9f..b859d8d 100644
 +	botsService := bots.New(mockAPI, client, enterprisetest.NewLicenseChecker(client), nil, nil, accesscontrol.New(accesscontrol.PassthroughClient{}, nil, accesscontrol.NoMCPServerIDs, nil), &http.Client{}, nil)
  	botsService.SetBotsForTesting(botList)
 diff --git a/bots/bots.go b/bots/bots.go
-index 6dcefde..565dc6f 100644
+index a22bfb7..07e4b46 100644
 --- a/bots/bots.go
 +++ b/bots/bots.go
 @@ -21,3 +21,3 @@ import (
@@ -772,7 +812,7 @@ index 2588e43..7489384 100644
 +	enterprise "github.com/mattermost/mattermost-plugin-agents/v2/license"
  	"github.com/mattermost/mattermost-plugin-agents/v2/llm"
 diff --git a/config/license_gates.go b/config/license_gates.go
-index 1a71d26..20fa8ab 100644
+index cb44241..a12821f 100644
 --- a/config/license_gates.go
 +++ b/config/license_gates.go
 @@ -9,3 +9,3 @@ import (
@@ -781,7 +821,7 @@ index 1a71d26..20fa8ab 100644
 +	enterprise "github.com/mattermost/mattermost-plugin-agents/v2/license"
  	"github.com/mattermost/mattermost-plugin-agents/v2/llm"
 diff --git a/config/license_gates_test.go b/config/license_gates_test.go
-index 756c808..2fa8a40 100644
+index 6a58d28..12bb0d3 100644
 --- a/config/license_gates_test.go
 +++ b/config/license_gates_test.go
 @@ -10,4 +10,4 @@ import (
@@ -858,7 +898,7 @@ index 988cd40..3cdb7d4 100644
 +	enterprise "github.com/mattermost/mattermost-plugin-agents/v2/license"
  	"github.com/mattermost/mattermost/server/public/model"
 diff --git a/conversations/auto_reply_test.go b/conversations/auto_reply_test.go
-index f4954f9..48787a9 100644
+index 14a9b52..b305527 100644
 --- a/conversations/auto_reply_test.go
 +++ b/conversations/auto_reply_test.go
 @@ -14,5 +14,5 @@ import (
@@ -918,7 +958,7 @@ index c51cb68..5a9fabd 100644
 +	enterprise "github.com/mattermost/mattermost-plugin-agents/v2/license"
  	"github.com/mattermost/mattermost-plugin-agents/v2/llm"
 diff --git a/conversations/dm_conversation_test.go b/conversations/dm_conversation_test.go
-index b74a125..ba8579e 100644
+index a1a5e04..b23f3f2 100644
 --- a/conversations/dm_conversation_test.go
 +++ b/conversations/dm_conversation_test.go
 @@ -19,4 +19,4 @@ import (
@@ -960,7 +1000,7 @@ index ec3e5bf..e9446fe 100644
 +	licenseChecker := enterprisetest.NewLicenseChecker(pluginClient)
  
 diff --git a/conversations/handle_messages.go b/conversations/handle_messages.go
-index 5876756..64ecb20 100644
+index 3350d8d..bad854d 100644
 --- a/conversations/handle_messages.go
 +++ b/conversations/handle_messages.go
 @@ -16,4 +16,4 @@ import (
@@ -1077,7 +1117,7 @@ index c899312..ff70296 100644
 +	enterprisetest "github.com/mattermost/mattermost-plugin-agents/v2/license/licensetest"
  	"github.com/mattermost/mattermost-plugin-agents/v2/llm"
 diff --git a/conversations/regeneration_test.go b/conversations/regeneration_test.go
-index ce7b271..769aff8 100644
+index 839ca12..a76bd48 100644
 --- a/conversations/regeneration_test.go
 +++ b/conversations/regeneration_test.go
 @@ -17,4 +17,4 @@ import (
@@ -1124,7 +1164,7 @@ index 1205b64..ea74a73 100644
 +	licenseChecker := enterprisetest.NewLicenseChecker(pluginAPI)
  	botsService := bots.New(mockAPI, pluginAPI, licenseChecker, nil, nil, newPassthroughAccessChecker(), &http.Client{}, nil)
 diff --git a/conversations/tool_approval_claim_test.go b/conversations/tool_approval_claim_test.go
-index e1896eb..d4e236a 100644
+index 5d6655f..916a7be 100644
 --- a/conversations/tool_approval_claim_test.go
 +++ b/conversations/tool_approval_claim_test.go
 @@ -14,4 +14,4 @@ import (
@@ -1201,16 +1241,16 @@ index 0e9ec9a..e8010fd 100644
 +	licenseChecker := enterprisetest.NewLicenseChecker(pluginAPI)
  	botsService := bots.New(mockAPI, pluginAPI, licenseChecker, nil, nil, newPassthroughAccessChecker(), &http.Client{}, nil)
 diff --git a/conversations/turn_policy.go b/conversations/turn_policy.go
-index de2ca84..25abd21 100644
+index d032a4b..cba34f0 100644
 --- a/conversations/turn_policy.go
 +++ b/conversations/turn_policy.go
-@@ -11,3 +11,3 @@ import (
- 	"github.com/mattermost/mattermost-plugin-agents/v2/bots"
+@@ -12,3 +12,3 @@ import (
+ 	"github.com/mattermost/mattermost-plugin-agents/v2/conversation"
 -	"github.com/mattermost/mattermost-plugin-agents/v2/enterprise"
 +	enterprise "github.com/mattermost/mattermost-plugin-agents/v2/license"
  	"github.com/mattermost/mattermost-plugin-agents/v2/llm"
 diff --git a/conversations/turn_policy_test.go b/conversations/turn_policy_test.go
-index cad65fa..16d3737 100644
+index 5808715..de2a493 100644
 --- a/conversations/turn_policy_test.go
 +++ b/conversations/turn_policy_test.go
 @@ -19,3 +19,3 @@ import (
@@ -1219,7 +1259,7 @@ index cad65fa..16d3737 100644
 +	enterprise "github.com/mattermost/mattermost-plugin-agents/v2/license"
  	"github.com/mattermost/mattermost-plugin-agents/v2/llm"
 diff --git a/conversations/wakeup.go b/conversations/wakeup.go
-index e5b4c56..cf1489f 100644
+index 122b5e4..b655412 100644
 --- a/conversations/wakeup.go
 +++ b/conversations/wakeup.go
 @@ -17,3 +17,3 @@ import (
@@ -1228,7 +1268,7 @@ index e5b4c56..cf1489f 100644
 +	enterprise "github.com/mattermost/mattermost-plugin-agents/v2/license"
  	"github.com/mattermost/mattermost-plugin-agents/v2/mmapi"
 diff --git a/conversations/wakeup_test.go b/conversations/wakeup_test.go
-index 3f55886..d3801fb 100644
+index 49d0571..ae148b3 100644
 --- a/conversations/wakeup_test.go
 +++ b/conversations/wakeup_test.go
 @@ -19,4 +19,4 @@ import (
@@ -1266,12 +1306,30 @@ index 1878238..7ad6716 100644
 +	enterprise "github.com/mattermost/mattermost-plugin-agents/v2/license"
 +	enterprisetest "github.com/mattermost/mattermost-plugin-agents/v2/license/licensetest"
  	"github.com/mattermost/mattermost-plugin-agents/v2/llm"
+diff --git a/dictation/dictation.go b/dictation/dictation.go
+index 0d74375..0b922e7 100644
+--- a/dictation/dictation.go
++++ b/dictation/dictation.go
+@@ -23,3 +23,3 @@ import (
+ 	"github.com/mattermost/mattermost-plugin-agents/v2/config"
+-	"github.com/mattermost/mattermost-plugin-agents/v2/enterprise"
++	enterprise "github.com/mattermost/mattermost-plugin-agents/v2/license"
+ 	"github.com/mattermost/mattermost-plugin-agents/v2/llm"
+diff --git a/dictation/dictation_test.go b/dictation/dictation_test.go
+index db0bb9f..1f79c26 100644
+--- a/dictation/dictation_test.go
++++ b/dictation/dictation_test.go
+@@ -17,3 +17,3 @@ import (
+ 	"github.com/mattermost/mattermost-plugin-agents/v2/config"
+-	"github.com/mattermost/mattermost-plugin-agents/v2/enterprise"
++	enterprise "github.com/mattermost/mattermost-plugin-agents/v2/license"
+ 	"github.com/mattermost/mattermost-plugin-agents/v2/llm"
 diff --git a/license/license.go b/license/license.go
 new file mode 100644
-index 0000000..90479ee
+index 0000000..1abee46
 --- /dev/null
 +++ b/license/license.go
-@@ -0,0 +1,266 @@
+@@ -0,0 +1,269 @@
 +// Copyright (c) 2026-present Mattermore contributors. All Rights Reserved.
 +// See LICENSE.txt for license information.
 +
@@ -1353,6 +1411,7 @@ index 0000000..90479ee
 +	CapStateChangingTools   Capability = "state_changing_tools"
 +	CapChannelAutoReply     Capability = "channel_auto_reply"
 +	CapAttributeBasedAccess Capability = "attribute_based_access"
++	CapDictation            Capability = "dictation"
 +
 +	capabilityUnknownDisplay = "This feature"
 +)
@@ -1375,6 +1434,7 @@ index 0000000..90479ee
 +	CapMeetings:             LevelEnterprise,
 +	CapMCPServiceAccount:    LevelEnterprise,
 +	CapSharedPrompts:        LevelEnterprise,
++	CapDictation:            LevelEnterprise,
 +
 +	CapChannelAutoReply:     LevelEnterpriseAdvanced,
 +	CapAttributeBasedAccess: LevelEnterpriseAdvanced,
@@ -1395,6 +1455,7 @@ index 0000000..90479ee
 +	CapMeetings:             "Meeting transcription and summaries",
 +	CapMCPServiceAccount:    "MCP service-account authentication",
 +	CapSharedPrompts:        "Shared prompt libraries",
++	CapDictation:            "Live dictation",
 +	CapMultipleLLMServices:  "Multiple LLM services",
 +	CapModelFallback:        "LLM fallback chains",
 +	CapStateChangingTools:   "State-changing Mattermost tools",
@@ -1540,10 +1601,10 @@ index 0000000..90479ee
 +func (c *LicenseChecker) ServiceLimit() (int, bool) { return ServiceLimitFor(c.Level()) }
 diff --git a/license/license_test.go b/license/license_test.go
 new file mode 100644
-index 0000000..eea12dc
+index 0000000..c27d6d3
 --- /dev/null
 +++ b/license/license_test.go
-@@ -0,0 +1,155 @@
+@@ -0,0 +1,156 @@
 +// Copyright (c) 2026-present Mattermore contributors. All Rights Reserved.
 +// See LICENSE.txt for license information.
 +
@@ -1576,6 +1637,7 @@ index 0000000..eea12dc
 +		CapMeetings:             LevelEnterprise,
 +		CapMCPServiceAccount:    LevelEnterprise,
 +		CapSharedPrompts:        LevelEnterprise,
++		CapDictation:            LevelEnterprise,
 +		CapChannelAutoReply:     LevelEnterpriseAdvanced,
 +		CapAttributeBasedAccess: LevelEnterpriseAdvanced,
 +		CapModelFallback:        LevelEnterpriseAdvanced,
@@ -2015,7 +2077,7 @@ index 5d7789b..8df7b37 100644
 +	enterprise "github.com/mattermost/mattermost-plugin-agents/v2/license"
  	"github.com/mattermost/mattermost-plugin-agents/v2/llm"
 diff --git a/meetings/summary_conversation_test.go b/meetings/summary_conversation_test.go
-index 45c4ce3..bcadf3f 100644
+index 4ab1c86..460601c 100644
 --- a/meetings/summary_conversation_test.go
 +++ b/meetings/summary_conversation_test.go
 @@ -18,4 +18,4 @@ import (
@@ -2037,7 +2099,7 @@ index 9cf18f1..c128d94 100644
 +	enterprisetest "github.com/mattermost/mattermost-plugin-agents/v2/license/licensetest"
  
 diff --git a/mmtools/web_search.go b/mmtools/web_search.go
-index bd2ef6e..b6a99d7 100644
+index 76381a0..bfa35d7 100644
 --- a/mmtools/web_search.go
 +++ b/mmtools/web_search.go
 @@ -26,3 +26,3 @@ import (
@@ -2046,7 +2108,7 @@ index bd2ef6e..b6a99d7 100644
 +	enterprise "github.com/mattermost/mattermost-plugin-agents/v2/license"
  	"github.com/mattermost/mattermost-plugin-agents/v2/llm"
 diff --git a/mmtools/web_search_test.go b/mmtools/web_search_test.go
-index 106a86c..176520c 100644
+index 4f8904e..60a3a96 100644
 --- a/mmtools/web_search_test.go
 +++ b/mmtools/web_search_test.go
 @@ -17,4 +17,4 @@ import (
@@ -2057,7 +2119,7 @@ index 106a86c..176520c 100644
 +	enterprisetest "github.com/mattermost/mattermost-plugin-agents/v2/license/licensetest"
  	"github.com/mattermost/mattermost-plugin-agents/v2/llm"
 diff --git a/mmtools/web_search_tracing_test.go b/mmtools/web_search_tracing_test.go
-index 1186ba1..4e3b622 100644
+index 03e661b..82daa44 100644
 --- a/mmtools/web_search_tracing_test.go
 +++ b/mmtools/web_search_tracing_test.go
 @@ -19,4 +19,4 @@ import (
@@ -2142,15 +2204,24 @@ index e2dc15b..cd281b8 100644
 -			mmBots := bots.New(mockAPI, client, enterprise.NewLicenseChecker(client), &cfg, store, accessChecker, &http.Client{}, nil)
 +			mmBots := bots.New(mockAPI, client, enterprisetest.NewLicenseChecker(client), &cfg, store, accessChecker, &http.Client{}, nil)
  			t.Cleanup(mmBots.ShutdownServiceLLMs)
+diff --git a/server/dictation_test.go b/server/dictation_test.go
+index 57dea79..d73d11a 100644
+--- a/server/dictation_test.go
++++ b/server/dictation_test.go
+@@ -16,3 +16,3 @@ import (
+ 	"github.com/mattermost/mattermost-plugin-agents/v2/config"
+-	"github.com/mattermost/mattermost-plugin-agents/v2/enterprise"
++	enterprise "github.com/mattermost/mattermost-plugin-agents/v2/license"
+ 	"github.com/mattermost/mattermost-plugin-agents/v2/llm"
 diff --git a/server/main.go b/server/main.go
-index 1498f6c..3dcbce7 100644
+index 9d0d8c6..bee144f 100644
 --- a/server/main.go
 +++ b/server/main.go
-@@ -25,3 +25,2 @@ import (
+@@ -26,3 +26,2 @@ import (
  	"github.com/mattermost/mattermost-plugin-agents/v2/embeddings"
 -	"github.com/mattermost/mattermost-plugin-agents/v2/enterprise"
  	"github.com/mattermost/mattermost-plugin-agents/v2/files"
-@@ -29,2 +28,3 @@ import (
+@@ -30,2 +29,3 @@ import (
  	"github.com/mattermost/mattermost-plugin-agents/v2/indexer"
 +	enterprise "github.com/mattermost/mattermost-plugin-agents/v2/license"
  	"github.com/mattermost/mattermost-plugin-agents/v2/llm"
