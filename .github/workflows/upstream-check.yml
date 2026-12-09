@@ -2,7 +2,7 @@ name: upstream-check
 
 # Watches every upstream for new stable releases, so a security fix does not
 # sit unnoticed. Opens an issue rather than auto-merging, because a new tag can
-# move the lines a patch depends on.
+# move the lines a patch depends on. Always reports to the Actions summary.
 
 on:
   schedule:
@@ -51,7 +51,7 @@ jobs:
         run: |
           git clone --quiet --depth 1 --branch "${{ steps.check.outputs.new_tag }}" \
             "https://github.com/${{ matrix.repo }}.git" /tmp/upstream
-          for patch in ${{ matrix.patches }}/*.patch; do
+          for patch in "$GITHUB_WORKSPACE/${{ matrix.patches }}"/*.patch; do
             [ -e "$patch" ] || continue
             echo "checking $(basename "$patch")"
             git -C /tmp/upstream apply --check "$patch"
@@ -81,20 +81,26 @@ jobs:
           script: |
             const { NEW_TAG, CURRENT, REPO, KEY, PATCHES_OK, NEEDS_SERVER } = process.env;
             const title = `${REPO} ${NEW_TAG} is available`;
-            const open = await github.rest.issues.listForRepo({
-              owner: context.repo.owner, repo: context.repo.repo,
-              state: 'open', labels: 'upstream',
-            });
-            if (open.data.some((i) => i.title === title)) return;
             const clean = PATCHES_OK === 'success';
             const body = clean
               ? `\`${REPO}\` released \`${NEW_TAG}\`, we are on \`${CURRENT}\`. Every patch still applies cleanly.\n\n`
                 + `To ship it: set \`${KEY}=${NEW_TAG}\` in \`upstream.env\`, bump \`CALLS_VERSION\` if this is the calls plugin, and push a tag.`
-              : `\`${REPO}\` released \`${NEW_TAG}\`, we are on \`${CURRENT}\`. **At least one patch no longer applies** and needs rebasing.\n\n`
-                + `The workflow log says which hunk failed. Remember that a patch which cannot be rebased in time can be dropped for one release rather than holding everything up.`;
+              : `\`${REPO}\` released \`${NEW_TAG}\`, we are on \`${CURRENT}\`. **The patch verification did not pass.**\n\n`
+                + `See the verification step log before deciding whether a patch needs rebasing.`;
             const note = NEEDS_SERVER
               ? `\n\n**Do not ship this yet:** it needs Mattermost ${NEEDS_SERVER} or newer, and the server we build from is older, so the plugin refuses to start. Wait for a matching server release.`
               : '';
+            const { data: repo } = await github.rest.repos.get(context.repo);
+            const fallback = repo.has_issues ? '' : '\n\nGitHub Issues is disabled; no issue was opened.';
+            await core.summary.addRaw(`## ${title}\n\n${body}${note}${fallback}\n`).write();
+            if (!repo.has_issues) {
+              core.notice(`${title}. See the Actions summary.`);
+              return;
+            }
+            const open = await github.rest.issues.listForRepo({
+              ...context.repo, state: 'open', labels: 'upstream',
+            });
+            if (open.data.some((i) => i.title === title)) return;
             await github.rest.issues.create({
               owner: context.repo.owner, repo: context.repo.repo,
               title, body: body + note, labels: ['upstream'],
